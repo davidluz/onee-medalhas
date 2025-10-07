@@ -1,0 +1,20 @@
+{{! Mustache template for rendering ranking tables }}
+<h3>{{{title}}}</h3>
+<table class="generaltable">
+    <thead>
+        <tr>
+            <th>{{#str}}rank, local_onee_medalhas{{/str}}</th>
+            <th>{{#str}}user{{/str}}</th>
+            <th>{{#str}}totalpoints, local_onee_medalhas{{/str}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#rows}}
+        <tr>
+            <td>{{rank}}</td>
+            <td>{{fullname}}</td>
+            <td>{{total}}</td>
+        </tr>
+        {{/rows}}
+    </tbody>
+</table>

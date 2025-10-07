@@ -1,0 +1,28 @@
+{{! Mustache template for rendering medal results }}
+<h3>{{{title}}}</h3>
+<table class="generaltable">
+    <thead>
+        <tr>
+            <th>{{#str}}rank, local_onee_medalhas{{/str}}</th>
+            <th>{{#str}}user{{/str}}</th>
+            <th>{{#str}}serieshortname, local_onee_medalhas{{/str}}</th>
+            <th>{{#str}}gamificada{{/str}}</th>
+            <th>{{#str}}escrita{{/str}}</th>
+            <th>{{#str}}media{{/str}}</th>
+            <th>{{#str}}medalha{{/str}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#rows}}
+        <tr>
+            <td>{{rank}}</td>
+            <td>{{fullname}}</td>
+            <td>{{serie}}</td>
+            <td>{{gamificada}}</td>
+            <td>{{escrita}}</td>
+            <td>{{media}}</td>
+            <td>{{medalha}}</td>
+        </tr>
+        {{/rows}}
+    </tbody>
+</table>

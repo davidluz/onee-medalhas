@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/onee_medalhas/db" VERSION="2025100404" COMMENT="ONEE medal plugin installation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <TABLES>
+    <TABLE NAME="local_onee_med_config" COMMENT="Configuration per course">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="gamificada_categoryid" TYPE="int" LENGTH="10" NOTNULL="false"/>
+        <FIELD NAME="escrita_categoryid" TYPE="int" LENGTH="10" NOTNULL="false"/>
+        <!-- Mode of calculation: 'category' or 'manual' -->
+        <FIELD NAME="mode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="category"/>
+        <!-- Weight for the gamified phase (percentage of the final grade) -->
+        <FIELD NAME="gam_weight" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="true" DEFAULT="60"/>
+        <!-- Weight for the written phase (percentage of the final grade) -->
+        <FIELD NAME="esc_weight" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="true" DEFAULT="40"/>
+        <FIELD NAME="serie_profile_shortname" TYPE="char" LENGTH="100" NOTNULL="false"/>
+        <FIELD NAME="medalha_profile_shortname" TYPE="char" LENGTH="100" NOTNULL="false"/>
+        <FIELD NAME="mention_threshold" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="true" DEFAULT="50"/>
+        <FIELD NAME="schedule_enabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="courseid_ix" TYPE="unique" FIELDS="courseid"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_onee_med_awards" COMMENT="Award rules per series">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="configid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="profilevalue" TYPE="char" LENGTH="255" NOTNULL="false"/>
+        <FIELD NAME="mode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="fixed"/>
+        <FIELD NAME="gold" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="true" DEFAULT="1"/>
+        <FIELD NAME="silver" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="true" DEFAULT="1"/>
+        <FIELD NAME="bronze" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="true" DEFAULT="1"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="config_fk" TYPE="foreign" FIELDS="configid" REFTABLE="local_onee_med_config" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_onee_med_results" COMMENT="Snapshot of last calculation per user">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="contextid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="serievalue" TYPE="char" LENGTH="255" NOTNULL="false"/>
+        <FIELD NAME="gamificada" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="false"/>
+        <FIELD NAME="escrita" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="false"/>
+        <FIELD NAME="media" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="false"/>
+        <FIELD NAME="rank" TYPE="int" LENGTH="10" NOTNULL="false"/>
+        <FIELD NAME="medalha" TYPE="char" LENGTH="20" NOTNULL="false"/>
+        <FIELD NAME="tiebreak_gamificada" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="false"/>
+        <FIELD NAME="tiebreak_escrita" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="false"/>
+        <FIELD NAME="tiebreak_time" TYPE="int" LENGTH="10" NOTNULL="false"/>
+        <FIELD NAME="tiebreak_delta" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="false"/>
+        <FIELD NAME="calculatedat" TYPE="int" LENGTH="10" NOTNULL="true"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="uniq_course_user" TYPE="unique" FIELDS="courseid,userid"/>
+      </KEYS>
+    </TABLE>
+
+    <!-- Table storing manual phase item selections and weights per course configuration -->
+    <TABLE NAME="local_onee_med_phaseitems" COMMENT="Manual phase item selections">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <!-- FK to local_onee_med_config.id -->
+        <FIELD NAME="configid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <!-- Phase: 'gamificada' or 'escrita' -->
+        <FIELD NAME="phase" TYPE="char" LENGTH="20" NOTNULL="true"/>
+        <!-- Grade item ID if this record references a graded item (nullable) -->
+        <FIELD NAME="gradeitemid" TYPE="int" LENGTH="10" NOTNULL="false"/>
+        <!-- Course module ID if this record references a non‑graded module (nullable) -->
+        <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="false"/>
+        <!-- Weight for this item in the phase (default 1). For grade items weight multiplies the normalised percentage; for modules weight applies to 100% if completed. -->
+        <FIELD NAME="weight" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="true" DEFAULT="1"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="config_fk" TYPE="foreign" FIELDS="configid" REFTABLE="local_onee_med_config" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+  </TABLES>
+</XMLDB>
